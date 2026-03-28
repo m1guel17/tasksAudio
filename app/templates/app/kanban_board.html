@@ -1,0 +1,219 @@
+{% extends "app/base.html" %}
+{% load static %}
+
+{% block title %}Tablero Kanban - VoiceFlow Kanban{% endblock %}
+
+{% block content %}
+<div id="kanban-board-view" class="max-w-full mx-auto px-3 sm:px-4 py-4 sm:py-8 sm:px-6 lg:px-8">
+
+    <!-- Board Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 mb-4 sm:mb-6">
+        <div>
+            <h1 class="text-xl sm:text-2xl font-bold text-gray-900 tracking-tight">Tablero Kanban</h1>
+            <p class="mt-1 text-sm text-gray-500">Organiza y gestiona tus tareas de forma visual.</p>
+        </div>
+        <div class="flex items-center gap-3">
+            <span id="total-task-count" class="text-sm font-mono text-gray-400 tabular-nums">0 tareas</span>
+            <button id="add-task-btn"
+                    type="button"
+                    hx-get="{% url 'task_form' %}"
+                    hx-target="#task-edit-modal"
+                    hx-swap="outerHTML"
+                    class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 active:bg-blue-800 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                    aria-label="Agregar nueva tarea">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                </svg>
+                <span class="hidden sm:inline">Nueva Tarea</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Kanban Board -->
+    <div id="kanban-board" class="flex gap-3 sm:gap-4 overflow-x-auto pb-4 sm:snap-x sm:snap-mandatory">
+
+        <!-- Column: Abierto -->
+        <div id="column-abierto" class="kanban-column flex-shrink-0 w-full sm:w-72 sm:snap-start bg-gray-50 rounded-xl" data-column-id="abierto">
+            <div class="p-3 border-b border-gray-200">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-gray-500"></span>
+                        <h2 class="text-sm font-semibold text-gray-700">Abierto</h2>
+                    </div>
+                    <span id="count-abierto" class="kanban-count text-xs font-mono text-gray-400 tabular-nums">0</span>
+                </div>
+            </div>
+            <div class="kanban-card-list p-2 min-h-[120px] sm:min-h-[200px] space-y-2" data-status="abierto">
+                <!-- Task cards rendered by JS -->
+                <div class="empty-state text-center py-6 sm:py-8 px-4">
+                    <svg class="w-8 h-8 mx-auto text-gray-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                    </svg>
+                    <p class="text-xs text-gray-400">Las tareas nuevas aparecen aqui</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Column: Pendiente -->
+        <div id="column-pendiente" class="kanban-column flex-shrink-0 w-full sm:w-72 sm:snap-start bg-blue-50 rounded-xl" data-column-id="pendiente">
+            <div class="p-3 border-b border-blue-200">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
+                        <h2 class="text-sm font-semibold text-blue-700">Pendiente</h2>
+                    </div>
+                    <span id="count-pendiente" class="kanban-count text-xs font-mono text-blue-400 tabular-nums">0</span>
+                </div>
+            </div>
+            <div class="kanban-card-list p-2 min-h-[120px] sm:min-h-[200px] space-y-2" data-status="pendiente">
+                <div class="empty-state text-center py-6 sm:py-8 px-4">
+                    <svg class="w-8 h-8 mx-auto text-blue-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <p class="text-xs text-blue-400">Tareas por iniciar</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Column: En Progreso -->
+        <div id="column-en_progreso" class="kanban-column flex-shrink-0 w-full sm:w-72 sm:snap-start bg-amber-50 rounded-xl" data-column-id="en_progreso">
+            <div class="p-3 border-b border-amber-200">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                        <h2 class="text-sm font-semibold text-amber-700">En Progreso</h2>
+                    </div>
+                    <span id="count-en_progreso" class="kanban-count text-xs font-mono text-amber-400 tabular-nums">0</span>
+                </div>
+            </div>
+            <div class="kanban-card-list p-2 min-h-[120px] sm:min-h-[200px] space-y-2" data-status="en_progreso">
+                <div class="empty-state text-center py-6 sm:py-8 px-4">
+                    <svg class="w-8 h-8 mx-auto text-amber-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                    </svg>
+                    <p class="text-xs text-amber-400">Tareas en curso</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Column: Revision -->
+        <div id="column-revision" class="kanban-column flex-shrink-0 w-full sm:w-72 sm:snap-start bg-purple-50 rounded-xl" data-column-id="revision">
+            <div class="p-3 border-b border-purple-200">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span>
+                        <h2 class="text-sm font-semibold text-purple-700">Revision</h2>
+                    </div>
+                    <span id="count-revision" class="kanban-count text-xs font-mono text-purple-400 tabular-nums">0</span>
+                </div>
+            </div>
+            <div class="kanban-card-list p-2 min-h-[120px] sm:min-h-[200px] space-y-2" data-status="revision">
+                <div class="empty-state text-center py-6 sm:py-8 px-4">
+                    <svg class="w-8 h-8 mx-auto text-purple-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+                    </svg>
+                    <p class="text-xs text-purple-400">Tareas en revision</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Column: Completado -->
+        <div id="column-completado" class="kanban-column flex-shrink-0 w-full sm:w-72 sm:snap-start bg-green-50 rounded-xl" data-column-id="completado">
+            <div class="p-3 border-b border-green-200">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-green-500"></span>
+                        <h2 class="text-sm font-semibold text-green-700">Completado</h2>
+                    </div>
+                    <span id="count-completado" class="kanban-count text-xs font-mono text-green-400 tabular-nums">0</span>
+                </div>
+            </div>
+            <div class="kanban-card-list p-2 min-h-[120px] sm:min-h-[200px] space-y-2" data-status="completado">
+                <div class="empty-state text-center py-6 sm:py-8 px-4">
+                    <svg class="w-8 h-8 mx-auto text-green-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <p class="text-xs text-green-400">Tareas finalizadas</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Task Edit Modal -->
+<div id="task-edit-modal" class="fixed inset-0 z-50 hidden" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+    <!-- Backdrop -->
+    <div id="modal-backdrop" class="fixed inset-0 bg-gray-900/50 transition-opacity"></div>
+
+    <!-- Modal Content -->
+    <div class="fixed inset-0 overflow-y-auto">
+        <div class="flex min-h-full items-end sm:items-center justify-center p-0 sm:p-4">
+            <div id="modal-panel" class="relative bg-white rounded-t-xl sm:rounded-xl shadow-xl max-w-lg w-full p-5 sm:p-6 transform transition-all">
+                <!-- Modal Header -->
+                <div class="flex items-center justify-between mb-5 sm:mb-6">
+                    <h2 id="modal-title" class="text-base sm:text-lg font-semibold text-gray-900">Editar Tarea</h2>
+                    <button id="modal-close-btn" type="button" class="text-gray-400 hover:text-gray-600 transition-colors" aria-label="Cerrar modal">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Modal Form -->
+                <form id="task-edit-form" class="space-y-4">
+                    <input type="hidden" id="edit-task-id" name="task_id">
+
+                    <div>
+                        <label for="edit-task-title" class="block text-sm font-medium text-gray-700 mb-1">Titulo</label>
+                        <input type="text"
+                               id="edit-task-title"
+                               name="title"
+                               required
+                               class="block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none transition-colors"
+                               placeholder="Titulo de la tarea">
+                    </div>
+
+                    <div>
+                        <label for="edit-task-content" class="block text-sm font-medium text-gray-700 mb-1">Descripcion</label>
+                        <textarea id="edit-task-content"
+                                  name="content"
+                                  rows="4"
+                                  class="block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none transition-colors resize-none"
+                                  placeholder="Descripcion de la tarea"></textarea>
+                    </div>
+
+                    <div>
+                        <label for="edit-task-status" class="block text-sm font-medium text-gray-700 mb-1">Estado</label>
+                        <select id="edit-task-status"
+                                name="status"
+                                class="block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none transition-colors">
+                            <option value="abierto">Abierto</option>
+                            <option value="pendiente">Pendiente</option>
+                            <option value="en_progreso">En Progreso</option>
+                            <option value="revision">Revision</option>
+                            <option value="completado">Completado</option>
+                        </select>
+                    </div>
+
+                    <!-- Form Actions -->
+                    <div class="flex items-center justify-end gap-3 pt-4 border-t border-gray-100">
+                        <button type="button" id="modal-cancel-btn"
+                                class="px-4 py-2 rounded-lg text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 transition-colors focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2">
+                            Cancelar
+                        </button>
+                        <button type="submit"
+                                class="px-4 py-2 rounded-lg text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                            Guardar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Toast Notification Container -->
+<div id="toast-container" class="fixed bottom-4 right-4 z-50 space-y-2 max-w-xs sm:max-w-sm" aria-live="polite"></div>
+
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "app/base.html" %}
+
+{% block title %}Pagina no encontrada - VoiceFlow Kanban{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto px-4 py-16 text-center">
+    <div class="mb-6">
+        <span class="text-6xl font-bold text-gray-300 tabular-nums">404</span>
+    </div>
+    <h1 class="text-2xl font-bold text-gray-900 mb-2">Pagina no encontrada</h1>
+    <p class="text-gray-500 mb-8">La pagina que buscas no existe o fue movida.</p>
+    <a href="{% url 'voice_capture' %}"
+       class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 transition-colors">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+        </svg>
+        Volver al inicio
+    </a>
+</div>
+{% endblock %}

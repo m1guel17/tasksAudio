@@ -1,0 +1,24 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Environment
+.env
+
+# Django
+db.sqlite3
+staticfiles/
+media/
+
+# Distribution
+*.egg-info/
+dist/
+build/
+
+CLAUDE.md
+MASTER_PLAN_LOG.md
+project.md
+.claude/
+plans/

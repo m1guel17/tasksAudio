@@ -1,0 +1,78 @@
+<div id="task-edit-modal" class="fixed inset-0 z-50 flex" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+    <!-- Backdrop -->
+    <div id="modal-backdrop" class="fixed inset-0 bg-gray-900/50 transition-opacity" onclick="document.getElementById('task-edit-modal').classList.add('hidden');"></div>
+
+    <!-- Modal Content -->
+    <div class="fixed inset-0 overflow-y-auto">
+        <div class="flex min-h-full items-end sm:items-center justify-center p-0 sm:p-4">
+            <div id="modal-panel" class="relative bg-white rounded-t-xl sm:rounded-xl shadow-xl max-w-lg w-full p-5 sm:p-6 transform transition-all modal-panel-enter">
+                <!-- Modal Header -->
+                <div class="flex items-center justify-between mb-5 sm:mb-6">
+                    <h2 id="modal-title" class="text-base sm:text-lg font-semibold text-gray-900">
+                        {% if task.id %}Editar Tarea{% else %}Nueva Tarea{% endif %}
+                    </h2>
+                    <button type="button" onclick="document.getElementById('task-edit-modal').classList.add('hidden');"
+                            class="text-gray-400 hover:text-gray-600 transition-colors" aria-label="Cerrar modal">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Modal Form -->
+                <form id="task-edit-form"
+                      hx-post="{% url 'task_save' %}"
+                      hx-target="#task-edit-modal"
+                      hx-swap="outerHTML"
+                      class="space-y-4">
+                    <input type="hidden" id="edit-task-id" name="task_id" value="{{ task.id }}">
+
+                    <div>
+                        <label for="edit-task-title" class="block text-sm font-medium text-gray-700 mb-1">Titulo</label>
+                        <input type="text"
+                               id="edit-task-title"
+                               name="title"
+                               required
+                               value="{{ task.title }}"
+                               class="block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none transition-colors"
+                               placeholder="Titulo de la tarea">
+                    </div>
+
+                    <div>
+                        <label for="edit-task-content" class="block text-sm font-medium text-gray-700 mb-1">Descripcion</label>
+                        <textarea id="edit-task-content"
+                                  name="content"
+                                  rows="4"
+                                  class="block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none transition-colors resize-none"
+                                  placeholder="Descripcion de la tarea">{{ task.content }}</textarea>
+                    </div>
+
+                    <div>
+                        <label for="edit-task-status" class="block text-sm font-medium text-gray-700 mb-1">Estado</label>
+                        <select id="edit-task-status"
+                                name="status"
+                                class="block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none transition-colors">
+                            <option value="abierto" {% if task.status == 'abierto' %}selected{% endif %}>Abierto</option>
+                            <option value="pendiente" {% if task.status == 'pendiente' %}selected{% endif %}>Pendiente</option>
+                            <option value="en_progreso" {% if task.status == 'en_progreso' %}selected{% endif %}>En Progreso</option>
+                            <option value="revision" {% if task.status == 'revision' %}selected{% endif %}>Revision</option>
+                            <option value="completado" {% if task.status == 'completado' %}selected{% endif %}>Completado</option>
+                        </select>
+                    </div>
+
+                    <!-- Form Actions -->
+                    <div class="flex items-center justify-end gap-3 pt-4 border-t border-gray-100">
+                        <button type="button" onclick="document.getElementById('task-edit-modal').classList.add('hidden');"
+                                class="px-4 py-2 rounded-lg text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 transition-colors focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2">
+                            Cancelar
+                        </button>
+                        <button type="submit"
+                                class="px-4 py-2 rounded-lg text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                            Guardar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

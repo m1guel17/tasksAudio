@@ -1,0 +1,147 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="VoiceFlow Kanban — Asistente de productividad de voz a tareas">
+
+    <title>{% block title %}VoiceFlow Kanban{% endblock %}</title>
+
+    <!-- Google Fonts: Inter + IBM Plex Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- TailwindCSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'Arial', 'sans-serif'],
+                        mono: ['IBM Plex Mono', 'ui-monospace', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- HTMX -->
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+
+    <!-- CSRF token for HTMX requests -->
+    <meta name="csrf-token" content="{{ csrf_token }}">
+
+    <!-- HTMX event handlers -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Configure HTMX to use the CSRF token
+            document.body.addEventListener('htmx:configRequest', function(event) {
+                const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+                if (csrfToken) {
+                    event.detail.headers['X-CSRFToken'] = csrfToken;
+                }
+            });
+
+            // Handle taskSaved event from server
+            document.body.addEventListener('taskSaved', function(event) {
+                if (window.__vf && window.__vf.kanbanController) {
+                    const taskData = event.detail;
+                    if (taskData.isNew) {
+                        // Create task in client storage
+                        const ctrl = window.__vf.kanbanController;
+                        const sm = window.__vf.storageManager;
+                        if (sm && taskData.title) {
+                            const newTask = {
+                                id: sm.generateId(),
+                                title: taskData.title,
+                                content: taskData.content || '',
+                                status: taskData.status || 'abierto',
+                                createdAt: new Date().toISOString(),
+                                updatedAt: new Date().toISOString(),
+                            };
+                            sm.saveTask(newTask);
+                            sm.addTaskToColumn(newTask.id, newTask.status);
+                            ctrl.renderBoard({ animate: true, highlightIds: [newTask.id] });
+                        }
+                    } else {
+                        // Update existing task
+                        const sm = window.__vf.storageManager;
+                        if (sm && taskData.id) {
+                            sm.updateTask(taskData.id, {
+                                title: taskData.title,
+                                content: taskData.content,
+                                status: taskData.status,
+                            });
+                            window.__vf.kanbanController.renderBoard();
+                        }
+                    }
+                }
+            });
+
+            // Handle closeModal event
+            document.body.addEventListener('closeModal', function() {
+                const modal = document.getElementById('task-edit-modal');
+                if (modal) {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                }
+            });
+
+            // Handle showToast event
+            document.body.addEventListener('showToast', function(event) {
+                const { message, type } = event.detail;
+                const container = document.getElementById('toast-container');
+                if (!container) return;
+
+                const colorMap = { success: 'bg-green-600', error: 'bg-red-600', info: 'bg-gray-700' };
+                const iconMap = {
+                    success: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>',
+                    error: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>',
+                    info: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>',
+                };
+
+                const toast = document.createElement('div');
+                toast.className = `flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm text-white shadow-lg ${colorMap[type] || colorMap.info} toast-enter`;
+                toast.innerHTML = `${iconMap[type] || iconMap.info}<span>${message}</span>`;
+                container.appendChild(toast);
+
+                toast.addEventListener('animationend', () => toast.classList.remove('toast-enter'), { once: true });
+                setTimeout(() => {
+                    toast.classList.add('toast-exit');
+                    toast.addEventListener('animationend', () => toast.remove(), { once: true });
+                }, 3000);
+            });
+        });
+    </script>
+
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="min-h-screen bg-white font-sans text-gray-900 antialiased">
+
+    {% include "app/includes/navigation.html" %}
+
+    <!-- Main Content -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    {% include "app/includes/footer.html" %}
+
+    <!-- JavaScript Controllers (ES6 Modules) -->
+    <script src="{% static 'js/event_bus.js' %}" defer></script>
+    <script src="{% static 'js/storage_manager.js' %}" defer></script>
+    <script src="{% static 'js/task_parsing_service.js' %}" defer></script>
+    <script src="{% static 'js/voice_recording_controller.js' %}" defer></script>
+    <script src="{% static 'js/task_extractor_controller.js' %}" defer></script>
+    <script src="{% static 'js/kanban_board_controller.js' %}" defer></script>
+    <script src="{% static 'js/main.js' %}" defer></script>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
